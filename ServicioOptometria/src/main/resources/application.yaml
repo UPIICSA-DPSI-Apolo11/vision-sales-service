@@ -1,3 +1,24 @@
 spring:
   application:
     name: ServicioOptometria
+  datasource:
+    url: jdbc:mysql://localhost:3306/SIGCAO
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQL8Dialect
+        format_sql: true
+    open-in-view: false
+  mvc:
+    throw-exception-if-no-handler-found: true
+server:
+  port: 8080
+  error:
+    include-message: always
+    include-binding-errors: always

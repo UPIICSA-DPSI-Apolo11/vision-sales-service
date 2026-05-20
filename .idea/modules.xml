@@ -2,6 +2,7 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
+      <module fileurl="file://$PROJECT_DIR$/ServicioOptometria/ServicioOptometria.iml" filepath="$PROJECT_DIR$/ServicioOptometria/ServicioOptometria.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/vision-sales-service.iml" filepath="$PROJECT_DIR$/.idea/vision-sales-service.iml" />
     </modules>
   </component>
