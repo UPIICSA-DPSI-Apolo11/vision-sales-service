@@ -1,10 +1,14 @@
 package upiicsa.dev.ServicioOptometria.dto;
 
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Past;
 import jakarta.validation.constraints.Pattern;
+
 import java.time.LocalDate;
+import java.time.Period;
 
 public class RegistroPacienteDTO {
 
@@ -18,6 +22,7 @@ public class RegistroPacienteDTO {
     private String apellidoMaterno;
 
     @NotNull(message = "La fecha de nacimiento es obligatoria")
+    @Past(message = "La fecha de nacimiento no puede ser una fecha futura")
     private LocalDate fechaNacimiento;
 
     @NotNull(message = "El género es obligatorio")
@@ -28,7 +33,7 @@ public class RegistroPacienteDTO {
             message = "El CURP no tiene un formato válido")
     private String curp;
 
-    @Pattern(regexp = "^([A-ZÑ&]{3,4})\\d{6}([A-Z0-9]{3})$", message = "RFC inválido")
+    // Quitamos el @Pattern de aquí. La validación se hará completa en el método isRfcValidoSegunEdad()
     private String rfc;
 
     @NotBlank(message = "El teléfono es obligatorio")
@@ -39,7 +44,32 @@ public class RegistroPacienteDTO {
     @Email(message = "Correo inválido")
     private String correo;
 
-    // Getters y Setters
+    // --- Validaciones Personalizadas ---
+
+    @AssertTrue(message = "El RFC es obligatorio para mayores de edad y, si se proporciona, debe tener un formato oficial")
+    public boolean isRfcValidoSegunEdad() {
+        // 1. Si no hay fecha de nacimiento, dejamos que @NotNull marque el error arriba
+        if (fechaNacimiento == null) {
+            return true;
+        }
+
+        // 2. Calculamos la edad exacta
+        boolean esMayorDeEdad = Period.between(fechaNacimiento, LocalDate.now()).getYears() >= 18;
+
+        // 3. Revisamos si el RFC viene nulo o completamente vacío
+        if (rfc == null || rfc.trim().isEmpty()) {
+            // Si es menor de edad, es válido no tener RFC.
+            // Si es mayor de edad, marcamos error (retorna false) porque lo exiges.
+            return !esMayorDeEdad;
+        }
+
+        // 4. Si sí se escribió un RFC (sin importar la edad), DEBE cumplir con la estructura
+        // Usamos toUpperCase() por si el usuario lo mandó en minúsculas
+        return java.util.regex.Pattern.matches("^([A-ZÑ&]{3,4})\\d{6}([A-Z0-9]{3})$", rfc.toUpperCase());
+    }
+
+    // --- Getters y Setters ---
+
     public String getNombre() { return nombre; }
     public void setNombre(String nombre) { this.nombre = nombre; }
 

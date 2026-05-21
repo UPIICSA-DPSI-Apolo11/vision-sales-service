@@ -2,12 +2,11 @@ package upiicsa.dev.ServicioOptometria.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import upiicsa.dev.ServicioOptometria.domain.Contacto;
-import upiicsa.dev.ServicioOptometria.domain.Sujeto;
 import upiicsa.dev.ServicioOptometria.dto.RegistroPacienteDTO;
-import upiicsa.dev.ServicioOptometria.repository.ContactoRepository;
+import upiicsa.dev.ServicioOptometria.domain.Sujeto;
+import upiicsa.dev.ServicioOptometria.domain.Contacto;
 import upiicsa.dev.ServicioOptometria.repository.SujetoRepository;
+import upiicsa.dev.ServicioOptometria.repository.ContactoRepository;
 
 import java.sql.Timestamp;
 import java.util.HashMap;
@@ -17,19 +16,19 @@ import java.util.Optional;
 @Service
 public class PacienteServiceImpl implements IPacienteService {
 
-    @Autowired
-    private SujetoRepository sujetoRepository;
+    private final SujetoRepository sujetoRepository;
+    private final ContactoRepository contactoRepository;
 
     @Autowired
-    private ContactoRepository contactoRepository;
+    public PacienteServiceImpl(SujetoRepository sujetoRepository, ContactoRepository contactoRepository) {
+        this.sujetoRepository = sujetoRepository;
+        this.contactoRepository = contactoRepository;
+    }
 
     @Override
-    @Transactional
     public Map<String, Object> registrarNuevoPaciente(RegistroPacienteDTO datos) {
         Map<String, Object> resultado = new HashMap<>();
 
-        // 1) Validaciones previas para evitar violaciones de constraints
-        // Verificar CURP
         Optional<Sujeto> sujetoExistenteCurp = sujetoRepository.findByCurp(datos.getCurp());
         if (sujetoExistenteCurp.isPresent()) {
             Sujeto s = sujetoExistenteCurp.get();
@@ -44,10 +43,9 @@ public class PacienteServiceImpl implements IPacienteService {
             }
         }
 
-        // Verificar contacto existente por correo o teléfono
         Optional<Contacto> contactoExistenteCorreo = contactoRepository.findByCorreo(datos.getCorreo());
         Optional<Contacto> contactoExistenteTelefono = contactoRepository.findByTelefonoCelular(datos.getTelefono());
-        Optional<Contacto> contactoExistente = contactoExistenteCorreo.or(() -> contactoExistenteTelefono);
+        Optional<Contacto> contactoExistente = contactoExistenteCorreo.isPresent() ? contactoExistenteCorreo : contactoExistenteTelefono;
 
         if (contactoExistente.isPresent()) {
             Sujeto sujetoRelacionado = contactoExistente.get().getSujeto();
@@ -61,7 +59,7 @@ public class PacienteServiceImpl implements IPacienteService {
                 resultado.put("idSujetoExistente", sujetoRelacionado.getIdSujeto());
                 return resultado;
             } else {
-                // Vínculo familiar: crear nuevo sujeto y contacto (aquí no debería haber conflicto porque contact check ya se hizo)
+                // Vínculo familiar: crear nuevo sujeto y contacto
                 Sujeto nuevoSujeto = convertirDTOaSujeto(datos);
                 nuevoSujeto.setIdEstatus(1);
                 nuevoSujeto.setCreadoPor("SISTEMA");
@@ -109,11 +107,6 @@ public class PacienteServiceImpl implements IPacienteService {
             resultado.put("idSujeto", sujetoGuardado.getIdSujeto());
             return resultado;
 
-        } catch (org.springframework.dao.DataIntegrityViolationException ex) {
-            // Excepción de integridad: devolvemos info clara al caller; no intentamos más operaciones.
-            resultado.put("error", "400 Bad Request");
-            resultado.put("mensaje", "Violación de integridad en la BD: " + ex.getMostSpecificCause().getMessage());
-            return resultado;
         } catch (Exception ex) {
             resultado.put("error", "500 Internal Server Error");
             resultado.put("mensaje", "Error al registrar el paciente: " + ex.getMessage());
@@ -121,7 +114,6 @@ public class PacienteServiceImpl implements IPacienteService {
         }
     }
 
-    // Método privado añadido: convierte DTO a entidad Sujeto
     private Sujeto convertirDTOaSujeto(RegistroPacienteDTO dto) {
         Sujeto sujeto = new Sujeto();
         sujeto.setNombre(dto.getNombre());
@@ -130,7 +122,6 @@ public class PacienteServiceImpl implements IPacienteService {
         sujeto.setCurp(dto.getCurp());
         sujeto.setFechaNacimiento(dto.getFechaNacimiento());
         sujeto.setGenero(dto.getGenero());
-        // No seteamos campos relacionados con auditoría/estatus aquí, se rellenan donde se guarda
         return sujeto;
     }
 }
