@@ -5,7 +5,7 @@ import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
 import org.junit.jupiter.api.Test;
-import upiicsa.dev.ServicioOptometria.dto.RegistroPacienteDTO;
+import upiicsa.dev.ServicioOptometria.api.pacientes.dto.RegistroPacienteDTO;
 
 import java.time.LocalDate;
 import java.util.Set;

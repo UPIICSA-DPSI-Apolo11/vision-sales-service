@@ -1,12 +1,11 @@
-package upiicsa.dev.ServicioOptometria.service;
+package upiicsa.dev.ServicioOptometria.application.pacientes;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import upiicsa.dev.ServicioOptometria.dto.RegistroPacienteDTO;
-import upiicsa.dev.ServicioOptometria.domain.Sujeto;
+import upiicsa.dev.ServicioOptometria.api.pacientes.dto.RegistroPacienteDTO;
 import upiicsa.dev.ServicioOptometria.domain.Contacto;
-import upiicsa.dev.ServicioOptometria.repository.SujetoRepository;
-import upiicsa.dev.ServicioOptometria.repository.ContactoRepository;
+import upiicsa.dev.ServicioOptometria.domain.Sujeto;
+import upiicsa.dev.ServicioOptometria.domain.port.PacientePersistencePort;
 
 import java.sql.Timestamp;
 import java.util.HashMap;
@@ -14,22 +13,20 @@ import java.util.Map;
 import java.util.Optional;
 
 @Service
-public class PacienteServiceImpl implements IPacienteService {
+public class PacienteServiceImpl implements RegistrarNuevoPacienteUseCase {
 
-    private final SujetoRepository sujetoRepository;
-    private final ContactoRepository contactoRepository;
+    private final PacientePersistencePort pacientePersistencePort;
 
     @Autowired
-    public PacienteServiceImpl(SujetoRepository sujetoRepository, ContactoRepository contactoRepository) {
-        this.sujetoRepository = sujetoRepository;
-        this.contactoRepository = contactoRepository;
+    public PacienteServiceImpl(PacientePersistencePort pacientePersistencePort) {
+        this.pacientePersistencePort = pacientePersistencePort;
     }
 
     @Override
     public Map<String, Object> registrarNuevoPaciente(RegistroPacienteDTO datos) {
         Map<String, Object> resultado = new HashMap<>();
 
-        Optional<Sujeto> sujetoExistenteCurp = sujetoRepository.findByCurp(datos.getCurp());
+        Optional<Sujeto> sujetoExistenteCurp = pacientePersistencePort.findSujetoByCurp(datos.getCurp());
         if (sujetoExistenteCurp.isPresent()) {
             Sujeto s = sujetoExistenteCurp.get();
             if (s.getNombre().equalsIgnoreCase(datos.getNombre())
@@ -43,8 +40,8 @@ public class PacienteServiceImpl implements IPacienteService {
             }
         }
 
-        Optional<Contacto> contactoExistenteCorreo = contactoRepository.findByCorreo(datos.getCorreo());
-        Optional<Contacto> contactoExistenteTelefono = contactoRepository.findByTelefonoCelular(datos.getTelefono());
+        Optional<Contacto> contactoExistenteCorreo = pacientePersistencePort.findContactoByCorreo(datos.getCorreo());
+        Optional<Contacto> contactoExistenteTelefono = pacientePersistencePort.findContactoByTelefonoCelular(datos.getTelefono());
         Optional<Contacto> contactoExistente = contactoExistenteCorreo.isPresent() ? contactoExistenteCorreo : contactoExistenteTelefono;
 
         if (contactoExistente.isPresent()) {
@@ -59,13 +56,12 @@ public class PacienteServiceImpl implements IPacienteService {
                 resultado.put("idSujetoExistente", sujetoRelacionado.getIdSujeto());
                 return resultado;
             } else {
-                // Vínculo familiar: crear nuevo sujeto y contacto
                 Sujeto nuevoSujeto = convertirDTOaSujeto(datos);
                 nuevoSujeto.setIdEstatus(1);
                 nuevoSujeto.setCreadoPor("SISTEMA");
                 nuevoSujeto.setFechaCreacion(new Timestamp(System.currentTimeMillis()));
 
-                Sujeto sujetoGuardado = sujetoRepository.save(nuevoSujeto);
+                Sujeto sujetoGuardado = pacientePersistencePort.saveSujeto(nuevoSujeto);
 
                 Contacto nuevoContacto = new Contacto();
                 nuevoContacto.setSujeto(sujetoGuardado);
@@ -74,7 +70,7 @@ public class PacienteServiceImpl implements IPacienteService {
                 nuevoContacto.setCreadoPor("SISTEMA");
                 nuevoContacto.setFechaCreacion(new Timestamp(System.currentTimeMillis()));
 
-                contactoRepository.save(nuevoContacto);
+                pacientePersistencePort.saveContacto(nuevoContacto);
 
                 resultado.put("status", "VINCULO_FAMILIAR");
                 resultado.put("mensaje", "Se ha detectado un contacto existente. Creando vínculo familiar para " + datos.getNombre());
@@ -84,14 +80,13 @@ public class PacienteServiceImpl implements IPacienteService {
             }
         }
 
-        // Si llegamos aquí, no existía contacto ni CURP: registrar nuevo sujeto + contacto
         try {
             Sujeto nuevoSujeto = convertirDTOaSujeto(datos);
             nuevoSujeto.setIdEstatus(1);
             nuevoSujeto.setCreadoPor("SISTEMA");
             nuevoSujeto.setFechaCreacion(new Timestamp(System.currentTimeMillis()));
 
-            Sujeto sujetoGuardado = sujetoRepository.save(nuevoSujeto);
+            Sujeto sujetoGuardado = pacientePersistencePort.saveSujeto(nuevoSujeto);
 
             Contacto nuevoContacto = new Contacto();
             nuevoContacto.setSujeto(sujetoGuardado);
@@ -100,7 +95,7 @@ public class PacienteServiceImpl implements IPacienteService {
             nuevoContacto.setCreadoPor("SISTEMA");
             nuevoContacto.setFechaCreacion(new Timestamp(System.currentTimeMillis()));
 
-            contactoRepository.save(nuevoContacto);
+            pacientePersistencePort.saveContacto(nuevoContacto);
 
             resultado.put("status", "NUEVO_REGISTRO");
             resultado.put("mensaje", "Paciente registrado exitosamente.");

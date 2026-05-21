@@ -1,4 +1,4 @@
-package upiicsa.dev.ServicioOptometria.repository;
+package upiicsa.dev.ServicioOptometria.infrastructure.persistence.paciente.repository;
 
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;

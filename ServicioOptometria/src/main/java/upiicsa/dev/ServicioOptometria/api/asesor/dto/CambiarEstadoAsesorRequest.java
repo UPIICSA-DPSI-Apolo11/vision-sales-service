@@ -5,7 +5,7 @@ import upiicsa.dev.ServicioOptometria.domain.asesor.EstadoAsesor;
 
 public class CambiarEstadoAsesorRequest {
 
-    @NotNull(message = "El estado es obligatorio.")
+    @NotNull
     private EstadoAsesor estado;
 
     public EstadoAsesor getEstado() {

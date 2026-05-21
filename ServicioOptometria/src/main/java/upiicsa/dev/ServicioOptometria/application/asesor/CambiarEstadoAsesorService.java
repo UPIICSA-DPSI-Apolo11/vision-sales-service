@@ -5,17 +5,17 @@ import org.springframework.transaction.annotation.Transactional;
 import upiicsa.dev.ServicioOptometria.domain.asesor.EstadoAsesor;
 import upiicsa.dev.ServicioOptometria.domain.asesor.EstadoUsuario;
 import upiicsa.dev.ServicioOptometria.domain.asesor.ports.EstadoUsuarioPort;
-import upiicsa.dev.ServicioOptometria.repository.SujetoRepository;
+import upiicsa.dev.ServicioOptometria.domain.port.PacientePersistencePort;
 
 @Service
 public class CambiarEstadoAsesorService implements CambiarEstadoAsesorUseCase {
 
     private final EstadoUsuarioPort estadoUsuarioPort;
-    private final SujetoRepository sujetoRepository;
+    private final PacientePersistencePort pacientePersistencePort;
 
-    public CambiarEstadoAsesorService(EstadoUsuarioPort estadoUsuarioPort, SujetoRepository sujetoRepository) {
+    public CambiarEstadoAsesorService(EstadoUsuarioPort estadoUsuarioPort, PacientePersistencePort pacientePersistencePort) {
         this.estadoUsuarioPort = estadoUsuarioPort;
-        this.sujetoRepository = sujetoRepository;
+        this.pacientePersistencePort = pacientePersistencePort;
     }
 
     @Override
@@ -28,8 +28,7 @@ public class CambiarEstadoAsesorService implements CambiarEstadoAsesorUseCase {
             throw new IllegalArgumentException("El estado es obligatorio.");
         }
 
-        // Validar que el sujeto existe
-        boolean sujetoExiste = sujetoRepository.existsById(idSujeto);
+        boolean sujetoExiste = pacientePersistencePort.existsSujetoById(idSujeto);
         if (!sujetoExiste) {
             throw new RuntimeException("El sujeto con ID " + idSujeto + " no existe.");
         }

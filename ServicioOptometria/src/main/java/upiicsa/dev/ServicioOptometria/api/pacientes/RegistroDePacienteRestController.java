@@ -1,12 +1,15 @@
-package upiicsa.dev.ServicioOptometria.Controller;
+package upiicsa.dev.ServicioOptometria.api.pacientes;
 
-import upiicsa.dev.ServicioOptometria.dto.RegistroPacienteDTO;
-import upiicsa.dev.ServicioOptometria.service.IPacienteService;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import upiicsa.dev.ServicioOptometria.api.pacientes.dto.RegistroPacienteDTO;
+import upiicsa.dev.ServicioOptometria.application.pacientes.RegistrarNuevoPacienteUseCase;
 
 import java.util.Map;
 
@@ -14,8 +17,11 @@ import java.util.Map;
 @RequestMapping("/api/pacientes")
 public class RegistroDePacienteRestController {
 
-    @Autowired
-    private IPacienteService pacienteService;
+    private final RegistrarNuevoPacienteUseCase registrarNuevoPacienteUseCase;
+
+    public RegistroDePacienteRestController(RegistrarNuevoPacienteUseCase registrarNuevoPacienteUseCase) {
+        this.registrarNuevoPacienteUseCase = registrarNuevoPacienteUseCase;
+    }
 
     @GetMapping
     public ResponseEntity<Map<String, Object>> obtenerPacientes() {
@@ -28,7 +34,7 @@ public class RegistroDePacienteRestController {
     @PostMapping("/registrar")
     public ResponseEntity<Map<String, Object>> registrarPaciente(@Valid @RequestBody RegistroPacienteDTO registroDTO) {
 
-        Map<String, Object> resultado = pacienteService.registrarNuevoPaciente(registroDTO);
+        Map<String, Object> resultado = registrarNuevoPacienteUseCase.registrarNuevoPaciente(registroDTO);
 
         if (resultado.containsKey("error")) {
             return new ResponseEntity<>(resultado, HttpStatus.BAD_REQUEST);
