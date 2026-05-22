@@ -12,4 +12,6 @@ public interface ContactoRepository extends JpaRepository<ContactoEntity, Intege
     Optional<ContactoEntity> findByCorreo(String correo);
 
     Optional<ContactoEntity> findByTelefonoCelular(String telefonoCelular);
+
+    Optional<ContactoEntity> findBySujeto_IdSujeto(Integer idSujeto);
 }

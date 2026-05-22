@@ -1,13 +1,17 @@
 package upiicsa.dev.ServicioOptometria.infrastructure.persistence.paciente.adapter;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 import upiicsa.dev.ServicioOptometria.domain.Contacto;
 import upiicsa.dev.ServicioOptometria.domain.Sujeto;
 import upiicsa.dev.ServicioOptometria.domain.port.PacientePersistencePort;
 import upiicsa.dev.ServicioOptometria.infrastructure.persistence.paciente.entity.ContactoEntity;
 import upiicsa.dev.ServicioOptometria.infrastructure.persistence.paciente.entity.SujetoEntity;
+import upiicsa.dev.ServicioOptometria.infrastructure.persistence.paciente.entity.EstatusEntregaEntity;
 import upiicsa.dev.ServicioOptometria.infrastructure.persistence.paciente.repository.ContactoRepository;
 import upiicsa.dev.ServicioOptometria.infrastructure.persistence.paciente.repository.SujetoRepository;
+import upiicsa.dev.ServicioOptometria.infrastructure.persistence.paciente.repository.EstatusEntregaRepository;
 
 import java.util.Optional;
 
@@ -16,10 +20,12 @@ public class PacientePersistenceAdapter implements PacientePersistencePort {
 
     private final SujetoRepository sujetoRepository;
     private final ContactoRepository contactoRepository;
+    private final EstatusEntregaRepository estatusEntregaRepository;
 
-    public PacientePersistenceAdapter(SujetoRepository sujetoRepository, ContactoRepository contactoRepository) {
+    public PacientePersistenceAdapter(SujetoRepository sujetoRepository, ContactoRepository contactoRepository, EstatusEntregaRepository estatusEntregaRepository) {
         this.sujetoRepository = sujetoRepository;
         this.contactoRepository = contactoRepository;
+        this.estatusEntregaRepository = estatusEntregaRepository;
     }
 
     @Override
@@ -41,6 +47,28 @@ public class PacientePersistenceAdapter implements PacientePersistencePort {
     public Sujeto saveSujeto(Sujeto sujeto) {
         SujetoEntity saved = sujetoRepository.save(toEntity(sujeto));
         return toDomain(saved);
+    }
+
+    @Override
+    public Optional<Sujeto> findSujetoById(Integer idSujeto) {
+        return sujetoRepository.findById(idSujeto).map(this::toDomain);
+    }
+
+    @Override
+    public Page<Sujeto> searchSujetosByQuery(String query, Pageable pageable) {
+        String q = query == null ? "" : query;
+        Page<SujetoEntity> page = sujetoRepository.findByNombreContainingIgnoreCaseOrApellidoPaternoContainingIgnoreCaseOrApellidoMaternoContainingIgnoreCase(q, q, q, pageable);
+        return page.map(this::toDomain);
+    }
+
+    @Override
+    public Optional<String> findLatestEstadoPedidoByPacienteId(Integer pacienteId) {
+        return estatusEntregaRepository.findLatestEstadoByPacienteId(pacienteId);
+    }
+
+    @Override
+    public Optional<Contacto> findContactoBySujetoId(Integer idSujeto) {
+        return contactoRepository.findBySujeto_IdSujeto(idSujeto).map(this::toDomain);
     }
 
     @Override

@@ -23,10 +23,10 @@ public class RegistroDePacienteRestController {
         this.registrarNuevoPacienteUseCase = registrarNuevoPacienteUseCase;
     }
 
-    @GetMapping
-    public ResponseEntity<Map<String, Object>> obtenerPacientes() {
+    @GetMapping("/status")
+    public ResponseEntity<Map<String, Object>> obtenerEstado() {
         Map<String, Object> resultado = new java.util.HashMap<>();
-        resultado.put("mensaje", "Endpoint de listar pacientes (próximamente implementado)");
+        resultado.put("mensaje", "Servicio de pacientes activo");
         resultado.put("status", "OK");
         return new ResponseEntity<>(resultado, HttpStatus.OK);
     }
