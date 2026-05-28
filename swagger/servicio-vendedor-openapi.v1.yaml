@@ -1,0 +1,357 @@
+openapi: 3.0.0
+info:
+  title: Servicio Asesor de Ventas - SIGCAO
+  description: |
+    API REST para la gestión completa del módulo de Asesor de Ventas en el sistema SIGCAO.
+    
+    Funcionalidades principales:
+    - Gestión de Sujetos (Pacientes, Asesores, Técnicos)
+    - Gestión de Productos y Catálogos
+    - Control de Inventario
+    - Registro de Ventas
+    - Órdenes de Trabajo del Taller
+    - Gestión de Pagos y Transacciones
+    
+    Nota importante: Las órdenes de trabajo se crean con estado "PENDIENTE" por defecto
+    para facilitar las consultas del módulo de Técnico de Taller.
+  version: 1.0.0
+  contact:
+    name: Equipo de Desarrollo UPIICSA
+    email: desarrollo@sigcao.mx
+  license:
+    name: Apache 2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0.html
+
+servers:
+  - url: http://localhost:8081/api/vendedor
+    description: Servidor de Desarrollo
+  - url: http://oversrox.duckdns.org:8081/api/vendedor
+    description: Servidor de Producción
+
+paths:
+  /sujetos:
+    post:
+      summary: Crear nuevo sujeto
+      tags:
+        - Sujetos
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SujetoRequest'
+      responses:
+        '201':
+          description: Sujeto creado exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SujetoResponse'
+    get:
+      summary: Obtener todos los sujetos
+      tags:
+        - Sujetos
+      responses:
+        '200':
+          description: Lista de sujetos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SujetoResponse'
+
+  /sujetos/{id}:
+    get:
+      summary: Obtener sujeto por ID
+      tags:
+        - Sujetos
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Sujeto encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SujetoResponse'
+    put:
+      summary: Actualizar sujeto
+      tags:
+        - Sujetos
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SujetoRequest'
+      responses:
+        '200':
+          description: Sujeto actualizado
+    delete:
+      summary: Eliminar sujeto
+      tags:
+        - Sujetos
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Sujeto eliminado
+
+  /ventas:
+    post:
+      summary: Crear nueva venta
+      tags:
+        - Ventas
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VentaRequest'
+      responses:
+        '201':
+          description: Venta creada exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VentaResponse'
+    get:
+      summary: Obtener todas las ventas
+      tags:
+        - Ventas
+      responses:
+        '200':
+          description: Lista de ventas
+
+  /ventas/{id}:
+    get:
+      summary: Obtener venta por ID
+      tags:
+        - Ventas
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Venta encontrada
+
+  /ordenes-trabajo:
+    post:
+      summary: Crear nueva orden de trabajo
+      tags:
+        - Órdenes de Trabajo
+      description: |
+        Crea una nueva orden de trabajo. El estado se establece automáticamente como "PENDIENTE"
+        para permitir que el módulo de Técnico de Taller pueda realizar consultas fácilmente.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrdenTrabajoRequest'
+      responses:
+        '201':
+          description: Orden creada exitosamente (Estado inicial = PENDIENTE)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrdenTrabajoResponse'
+
+  /ordenes-trabajo/{id}:
+    get:
+      summary: Obtener orden de trabajo por ID
+      tags:
+        - Órdenes de Trabajo
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Orden encontrada
+
+  /ordenes-trabajo/estado/{estado}:
+    get:
+      summary: Obtener órdenes por estado
+      tags:
+        - Órdenes de Trabajo
+      parameters:
+        - name: estado
+          in: path
+          required: true
+          schema:
+            type: string
+            example: PENDIENTE
+      responses:
+        '200':
+          description: Órdenes con el estado especificado
+
+  /productos:
+    get:
+      summary: Obtener catálogo de productos
+      tags:
+        - Productos
+      responses:
+        '200':
+          description: Lista de productos
+
+  /inventario:
+    get:
+      summary: Obtener inventario completo
+      tags:
+        - Inventario
+      responses:
+        '200':
+          description: Lista de inventario
+
+components:
+  schemas:
+    SujetoRequest:
+      type: object
+      required:
+        - nombre
+        - apellido_paterno
+        - genero
+      properties:
+        nombre:
+          type: string
+        apellido_paterno:
+          type: string
+        apellido_materno:
+          type: string
+        curp:
+          type: string
+        fecha_nacimiento:
+          type: string
+          format: date
+        genero:
+          type: string
+          enum: [M, F, X]
+        id_estatus:
+          type: integer
+
+    SujetoResponse:
+      type: object
+      properties:
+        id_sujeto:
+          type: integer
+        nombre:
+          type: string
+        apellido_paterno:
+          type: string
+        apellido_materno:
+          type: string
+        curp:
+          type: string
+        fecha_nacimiento:
+          type: string
+        genero:
+          type: string
+        id_estatus:
+          type: integer
+
+    VentaRequest:
+      type: object
+      required:
+        - id_sujeto_paciente
+        - id_sujeto_asesor
+        - total_venta
+      properties:
+        id_sujeto_paciente:
+          type: integer
+        id_sujeto_asesor:
+          type: integer
+        id_asignacion:
+          type: integer
+        total_venta:
+          type: number
+          format: decimal
+        monto_pagado:
+          type: number
+          format: decimal
+        estado_pago:
+          type: string
+
+    VentaResponse:
+      type: object
+      properties:
+        id_venta:
+          type: integer
+        id_sujeto_paciente:
+          type: integer
+        id_sujeto_asesor:
+          type: integer
+        total_venta:
+          type: number
+        monto_pagado:
+          type: number
+        saldo_pendiente:
+          type: number
+        estado_pago:
+          type: string
+        fecha_creacion:
+          type: string
+
+    OrdenTrabajoRequest:
+      type: object
+      required:
+        - id_venta
+        - id_examen
+      properties:
+        id_venta:
+          type: integer
+        id_examen:
+          type: integer
+        id_tecnico:
+          type: integer
+        prioridad:
+          type: integer
+        comentarios:
+          type: string
+
+    OrdenTrabajoResponse:
+      type: object
+      properties:
+        id_orden:
+          type: integer
+        id_venta:
+          type: integer
+        id_examen:
+          type: integer
+        id_tecnico:
+          type: integer
+        estado_taller:
+          type: string
+          example: PENDIENTE
+        prioridad:
+          type: integer
+        fecha_inicio:
+          type: string
+        fecha_termino:
+          type: string
+        fecha_entrega:
+          type: string
+        comentarios:
+          type: string
+        fecha_creacion:
+          type: string

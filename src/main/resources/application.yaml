@@ -1,0 +1,37 @@
+spring:
+  application:
+    name: Servicio Asesor de Ventas
+  
+  datasource:
+    url: jdbc:mysql://${DB_HOST:oversrox.duckdns.org}:${DB_PORT:3306}/${DB_NAME:SIGCAO}?useSSL=${DB_USE_SSL:false}&allowPublicKeyRetrieval=true&serverTimezone=${DB_TIMEZONE:UTC}
+    username: ${DB_USER:rox_test159}
+    password: ${MYSQL_PASSWORD:Rox_test159$}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+      naming:
+        physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQL8Dialect
+        format_sql: true
+
+server:
+  port: 8081
+  servlet:
+    context-path: /api/limbo
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+
+logging:
+  level:
+    root: INFO
+    upiicsa.dev: DEBUG
